@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototipo Funcional Final - Puente Informativo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+        body{font-family:'Roboto',sans-serif;background-color:#e0e0e0;display:flex;justify-content:center;align-items:center;padding:40px;min-height:100vh;box-sizing:border-box;margin:0}
+        .phone{width:375px;height:812px;border:12px solid #111;border-radius:40px;background-color:#f0f2f5;box-shadow:0 10px 30px rgba(0,0,0,.2);position:relative;overflow:hidden;display:flex;flex-direction:column}
+        .screen-container{flex-grow:1;position:relative;overflow:hidden}
+        .screen{display:none;flex-direction:column;overflow-y:auto;background-color:#f0f2f5;position:absolute;top:0;left:0;width:100%;height:100%}
+        .screen.active{display:flex}
+        .screen-header{padding:20px 20px 15px;font-size:22px;font-weight:700;background-color:#f0f2f5;flex-shrink:0}
+        .screen-content{padding:0 20px 20px;flex-grow:1}
+        .btn{display:block;width:100%;padding:15px;border-radius:8px;font-size:16px;font-weight:700;text-align:center;text-decoration:none;border:none;cursor:pointer;box-sizing:border-box}
+        .btn-primary{background-color:#6a1b9a;color:#fff}
+        .btn-secondary{background-color:#E0E0E0; color:#333; margin-bottom: 20px;}
+        .btn-disabled{background-color:#BDBDBD;cursor:not-allowed;}
+        .input-field,.select-field{width:100%;padding:12px 15px;margin-bottom:15px;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box;background-color:#fff}
+        .form-group{margin-bottom:20px}
+        .form-group label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+        .bottom-nav{display:flex;justify-content:space-around;background-color:#fff;border-top:1px solid #ddd;padding:10px 0;flex-shrink:0;width:100%;transition:transform .3s ease-in-out}
+        .bottom-nav.hidden{transform:translateY(100%)}
+        .nav-item{text-align:center;font-size:12px;color:#757575;cursor:pointer}
+        .nav-item .icon{font-size:24px}
+        .nav-item.active{color:#6a1b9a}
+        .link{color:#6a1b9a;text-decoration:none;font-size:14px;text-align:center;display:block;margin-top:15px;cursor:pointer}
+        .card{background-color:#fff;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.05);cursor:pointer}
+        .card-title{font-weight:700;margin-bottom:5px}
+        .card-subtitle{font-size:14px;color:#666}
+        .profile-header{text-align:center;padding:30px 20px}
+        .profile-pic{width:90px;height:90px;background-color:#ba68c8;color:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:40px;margin:0 auto 15px}
+        .profile-name{font-size:22px;font-weight:700}
+        .profile-email{font-size:14px;color:#666}
+        .menu-item{display:flex;justify-content:space-between;align-items:center;padding:20px 5px;border-bottom:1px solid #eee;font-size:16px;cursor:pointer}
+        .menu-item .icon{font-size:20px;margin-right:15px}
+        .menu-item .arrow{color:#aaa;font-weight:700}
+        .section-title{font-size:18px;font-weight:700;margin-top:25px;margin-bottom:10px;}
+        .article-title{font-size:24px;font-weight:700;margin-bottom:10px;}
+        .body-text{font-size:16px;line-height:1.7;}
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="screen-container">
+            <div class="screen active" id="login-screen" data-show-nav="false">
+                <div class="screen-content" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                    <img src="logo132.jpg" alt="Logo de la Aplicación" style="width: 120px; height: 120px; margin-bottom: 20px; border-radius: 25px;">
+                    <h1 style="text-align: center; color: #4A148C; margin-bottom: 5px;">Puente Informativo</h1>
+                    <p style="text-align: center; color: #6A1B9A; margin-top: 0; margin-bottom: 40px;">Tu guía en Colombia</p>
+                    <div class="form-group" style="width:100%;"><input id="login-email" type="email" class="input-field" placeholder="Correo Electrónico"></div>
+                    <div class="form-group" style="width:100%;"><input id="login-password" type="password" class="input-field" placeholder="Contraseña"></div>
+                    <button id="login-button" class="btn btn-primary">Iniciar Sesión</button>
+                    <a class="link" data-target="register-account-screen">¿No tienes cuenta? Regístrate</a>
+                </div>
+            </div>
+
+            <div class="screen" id="home-screen" data-show-nav="true">
+                <div id="home-welcome-message" class="screen-header">¡Hola!</div>
+                <div class="screen-content" id="home-screen-content"></div>
+            </div>
+            
+            <div class="screen" id="docs-screen" data-show-nav="true">
+                <div class="screen-header">Trámites PPT</div>
+                <div class="screen-content">
+                    <p class="section-title">Consultar mi trámite</p>
+                    <div class="form-group">
+                        <input type="text" id="tramite-email" class="input-field" placeholder="Correo con el que te registraste">
+                    </div>
+                    <button id="tramite-consult-button" class="btn btn-primary">Consultar</button>
+                    <div id="tramite-result" class="card" style="margin-top: 20px; display: none;">
+                        <p class="card-title">Estado del Trámite</p>
+                        <p id="tramite-status-text" class="card-subtitle"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="screen" id="opportunities-screen" data-show-nav="true">
+                <div class="screen-header">Oportunidades de Empleo</div>
+                <div class="screen-content">
+                    <button class="btn btn-secondary" data-target="my-applications-screen">Ver mis postulaciones</button>
+                    <div id="opportunities-list-container"></div>
+                </div>
+            </div>
+            
+            <div class="screen" id="register-account-screen" data-show-nav="false">
+                <div class="screen-header">✍️ Crea tu cuenta</div>
+                <div class="screen-content">
+                    <div class="form-group"><label>Correo Electrónico</label><input id="register-email" type="email" class="input-field"></div>
+                    <div class="form-group"><label>Contraseña</label><input id="register-password" type="password" class="input-field"></div>
+                    <button id="register-step1-button" class="btn btn-primary">Siguiente</button>
+                </div>
+            </div>
+             <div class="screen" id="register-personal-info-screen" data-show-nav="false">
+                <div class="screen-header">✍️ Cuéntanos sobre ti</div>
+                <div class="screen-content">
+                    <div class="form-group"><label>Nombres</label><input id="register-firstname" type="text" class="input-field"></div>
+                    <div class="form-group"><label>Apellidos</label><input id="register-lastname" type="text" class="input-field"></div>
+                    <button id="register-step2-button" class="btn btn-primary">Finalizar Registro</button>
+                </div>
+            </div>
+            <div class="screen" id="register-success-screen" data-show-nav="false">
+                <div class="screen-content" style="display:flex; justify-content:center; align-items:center; text-align:center;"><div>
+                    <h1 style="font-size:80px;">✅</h1><h2 style="font-size:24px;">¡Cuenta Creada!</h2>
+                    <p>Ahora puedes iniciar sesión con tu correo.</p>
+                    <button class="btn btn-primary" data-target="login-screen">Ir a Inicio de Sesión</button>
+                </div></div>
+            </div>
+
+            <div class="screen" id="profile-screen" data-show-nav="true">
+                 <div class="profile-header">
+                    <div id="profile-pic" class="profile-pic">?</div>
+                    <div id="profile-name" class="profile-name"></div>
+                    <div id="profile-email" class="profile-email"></div>
+                </div>
+                <div class="screen-content">
+                    <div class="menu-item" data-target="edit-profile-screen"><span class="icon">✏️</span> Editar Perfil <span class="arrow">></span></div>
+                    <div class="menu-item" data-target="change-password-screen"><span class="icon">🔒</span> Cambiar Contraseña <span class="arrow">></span></div>
+                    <div id="logout-button" class="menu-item" style="color: #D32F2F;"><span class="icon">➡️</span> Cerrar Sesión</div>
+                </div>
+            </div>
+            <div class="screen" id="edit-profile-screen" data-show-nav="true">
+                <div class="screen-header">✏️ Editar Perfil</div>
+                <div class="screen-content">
+                    <div class="form-group"><label>Nombres</label><input id="edit-firstname" type="text" class="input-field"></div>
+                    <div class="form-group"><label>Apellidos</label><input id="edit-lastname" type="text" class="input-field"></div>
+                    <button id="edit-profile-save-button" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </div>
+             <div class="screen" id="change-password-screen" data-show-nav="true">
+                <div class="screen-header">🔒 Cambiar Contraseña</div>
+                <div class="screen-content">
+                    <div class="form-group"><label>Contraseña Actual</label><input id="change-pass-current" type="password" class="input-field"></div>
+                    <div class="form-group"><label>Nueva Contraseña</label><input id="change-pass-new" type="password" class="input-field"></div>
+                    <div class="form-group"><label>Confirmar Nueva Contraseña</label><input id="change-pass-confirm" type="password" class="input-field"></div>
+                    <button id="change-password-button" class="btn btn-primary">Actualizar Contraseña</button>
+                </div>
+            </div>
+            
+            <div class="screen" id="opportunity-detail-screen" data-show-nav="true">
+                <div class="screen-header">Detalle de la Oferta</div>
+                <div class="screen-content" id="opportunity-detail-content"></div>
+            </div>
+            <div class="screen" id="article-detail-screen" data-show-nav="true">
+                 <div class="screen-header">Noticias y Guías</div>
+                 <div class="screen-content" id="article-detail-content"></div>
+            </div>
+            <div class="screen" id="my-applications-screen" data-show-nav="true">
+                 <div class="screen-header">Mis Postulaciones</div>
+                 <div class="screen-content" id="my-applications-list-container"></div>
+            </div>
+
+        </div>
+
+        <nav class="bottom-nav">
+            <div class="nav-item" data-target="home-screen"><span class="icon">🏠</span>Inicio</div>
+            <div class="nav-item" data-target="docs-screen"><span class="icon">📄</span>Trámites</div>
+            <div class="nav-item" data-target="opportunities-screen"><span class="icon">💼</span>Oportunidades</div>
+            <div class="nav-item" data-target="profile-screen"><span class="icon">👤</span>Perfil</div>
+        </nav>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- SIMULACIÓN DE BASE DE DATOS (JSON en memoria) ---
+            const DB = {
+                articles: [
+                    { id: 1, title: "Guía para la Afiliación a Salud", summary: "Pasos y requisitos para registrarte en el sistema de salud colombiano.", content: "<p>Para afiliarte al sistema de salud, primero debes asegurarte de tener tu PPT vigente. Luego, puedes acercarte a la EPS de tu elección para solicitar la afiliación al régimen subsidiado si cumples con los requisitos, o al contributivo si tienes un contrato laboral.</p><p>Recuerda llevar siempre tu documento de identidad y una copia de tus papeles.</p>" },
+                    { id: 2, title: "Próximos Eventos Comunitarios en Bogotá", summary: "Ferias de servicios, jornadas de integración y más.", content: "<p>Este fin de semana se realizará una gran feria de servicios en el Parque Simón Bolívar, donde diferentes entidades del distrito ofrecerán orientación sobre empleo, salud y educación. ¡No te la pierdas!</p>" }
+                ],
+                jobs: [
+                    { id: 1, title: "Asistente de Panadería", company: "Panadería El Trigal", location: "Bogotá, D.C.", salary: "1.500.000 COP", description: "Buscamos un asistente de panadería con o sin experiencia para apoyar en la preparación de masas, horneado y atención al cliente. Ofrecemos capacitación completa y estabilidad laboral." },
+                    { id: 2, title: "Mesero/a Fin de Semana", company: "Restaurante Sazón Criollo", location: "Medellín, Antioquia", salary: "A convenir", description: "Se requiere personal para atención de mesas durante los fines de semana. Experiencia deseable pero no indispensable. Excelente presentación personal y actitud de servicio." },
+                    { id: 3, title: "Auxiliar de Bodega", company: "Logística Express", location: "Cali, Valle del Cauca", salary: "1.450.000 COP", description: "Responsable del recibo, almacenamiento y despacho de mercancía. Se requiere organización y capacidad para trabajar en equipo." },
+                    { id: 4, title: "Operario/a de Limpieza", company: "Servicios Generales CleanCo", location: "Bogotá, D.C.", salary: "SMLV", description: "Mantenimiento y aseo de oficinas y áreas comunes. Contrato directo con la empresa y todas las prestaciones de ley." },
+                    { id: 5, title: "Vendedor/a de Mostrador", company: "Tienda de Ropa Urbana", location: "Medellín, Antioquia", salary: "SMLV + Comisiones", description: "Atención al cliente, ventas y organización de la tienda. Buscamos personas con gusto por la moda y excelentes habilidades de comunicación." },
+                    { id: 6, title: "Ayudante de Construcción", company: "Constructora Andina", location: "Barranquilla, Atlántico", salary: "A convenir por día", description: "Labores generales de apoyo en obra, mezcla de materiales, transporte de herramientas y limpieza del área de trabajo." },
+                    { id: 7, title: "Repartidor/a Domiciliario", company: "Pizzería La Veloz", location: "Bogotá, D.C.", salary: "Por hora + Propinas", description: "Se requiere repartidor con moto propia y documentos al día para entrega de domicilios en la zona norte de la ciudad." },
+                    { id: 8, title: "Cajero/a Supermercado", company: "Mercado del Barrio", location: "Cali, Valle del Cauca", salary: "SMLV", description: "Manejo de caja, facturación y atención al cliente. Turnos rotativos. Se requiere agilidad y honestidad." },
+                    { id: 9, title: "Recepcionista Hotel", company: "Hotel El Descanso", location: "Cartagena, Bolívar", salary: "1.600.000 COP", description: "Check-in y check-out de huéspedes, manejo de reservas y atención telefónica. Nivel de inglés básico es una ventaja." },
+                    { id: 10, title: "Auxiliar de Cocina", company: "Comidas Rápidas El Gato", location: "Bogotá, D.C.", salary: "1.400.000 COP", description: "Apoyo en la preparación de alimentos, picado de vegetales, y mantenimiento de la limpieza de la cocina. Se requiere agilidad y seguir instrucciones." },
+                ],
+                initialTramites: {
+                    "a@a.com": { status: "Aprobado", message: "Su Permiso por Protección Temporal ha sido aprobado y está listo para ser reclamado." },
+                    "b@b.com": { status: "En revisión", message: "Su solicitud se encuentra en proceso de revisión por parte de Migración Colombia." }
+                }
+            };
+            
+            const USERS_KEY = 'puenteInformativoUsers';
+            const CURRENT_USER_KEY = 'puenteInformativoCurrentUser';
+            const APPLICATIONS_KEY = 'puenteInformativoApplications';
+            const TRAMITES_KEY = 'puenteInformativoTramites';
+            let newUserRegistrationData = {};
+
+            const screens = document.querySelectorAll('.screen');
+            const navBar = document.querySelector('.bottom-nav');
+            const navItems = navBar.querySelectorAll('.nav-item');
+
+            // --- HELPERS DE LOCAL STORAGE ---
+            function getUsers() { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
+            function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+            function getCurrentUser() { return JSON.parse(localStorage.getItem(CURRENT_USER_KEY)) || null; }
+            function setCurrentUser(user) { localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user)); }
+            function getApplications() { return JSON.parse(localStorage.getItem(APPLICATIONS_KEY)) || []; }
+            function saveApplications(apps) { localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(apps)); }
+            function getTramites() { return JSON.parse(localStorage.getItem(TRAMITES_KEY)) || {}; }
+            function saveTramites(tramites) { localStorage.setItem(TRAMITES_KEY, JSON.stringify(tramites)); }
+            function logout() { localStorage.removeItem(CURRENT_USER_KEY); }
+            
+            // --- LÓGICA DE RENDERIZADO DINÁMICO ---
+            function renderHomeScreen() {
+                const container = document.getElementById('home-screen-content');
+                container.innerHTML = `
+                    <p class="section-title">Accesos Rápidos</p>
+                    <div class="card" data-target="opportunities-screen">💼 Buscar Empleo</div>
+                    <div class="card" data-target="docs-screen">📄 Consultar Trámite</div>
+                    <p class="section-title" style="margin-top: 20px;">Noticias y Guías</p>
+                    ${DB.articles.map(article => `
+                        <div class="card" data-article-id="${article.id}">
+                            <p class="card-title">${article.title}</p>
+                            <p class="card-subtitle">${article.summary}</p>
+                        </div>
+                    `).join('')}
+                `;
+            }
+
+            function renderArticleDetails(articleId) {
+                const container = document.getElementById('article-detail-content');
+                const article = DB.articles.find(a => a.id === articleId);
+                if (!article) return;
+                container.innerHTML = `
+                    <div class="card" style="cursor:default;">
+                        <h1 class="article-title">${article.title}</h1>
+                        <div class="body-text">${article.content}</div>
+                    </div>
+                `;
+            }
+
+            function renderJobsList() {
+                const container = document.getElementById('opportunities-list-container');
+                const user = getCurrentUser();
+                if (!user) return;
+                const userApplications = getApplications().filter(app => app.email === user.email).map(app => app.jobId);
+                container.innerHTML = '';
+                DB.jobs.forEach(job => {
+                    const isApplied = userApplications.includes(job.id);
+                    container.innerHTML += `<div class="card" data-job-id="${job.id}"><p class="card-title">${job.title} ${isApplied ? '✔️' : ''}</p><p class="card-subtitle">${job.company} - ${job.location}</p></div>`;
+                });
+            }
+
+            function renderJobDetails(jobId) {
+                const container = document.getElementById('opportunity-detail-content');
+                const job = DB.jobs.find(j => j.id === jobId);
+                if (!job) return;
+                const user = getCurrentUser();
+                const isApplied = getApplications().some(app => app.email === user.email && app.jobId === jobId);
+                container.innerHTML = `<div class="card" style="cursor:default;"><p class="card-title" style="font-size: 22px;">${job.title}</p><p class="card-subtitle" style="font-size: 16px;">${job.company}</p><p class="card-subtitle" style="margin-top:10px;">📍 ${job.location} | 💰 ${job.salary}</p></div><p class="section-title">Descripción Completa</p><p class="body-text">${job.description}</p><button id="apply-job-button" data-job-id="${job.id}" class="btn ${isApplied ? 'btn-disabled' : 'btn-primary'}" ${isApplied ? 'disabled' : ''}>${isApplied ? 'Aplicado ✔️' : 'Aplicar a esta oferta'}</button>`;
+            }
+            
+            function renderMyApplications() {
+                const container = document.getElementById('my-applications-list-container');
+                const user = getCurrentUser();
+                const userApplications = getApplications().filter(app => app.email === user.email).map(app => app.jobId);
+                
+                if (userApplications.length === 0) {
+                    container.innerHTML = `<p style="text-align:center; margin-top: 40px;">Aún no te has postulado a ninguna oferta.</p>`;
+                    return;
+                }
+                
+                container.innerHTML = '';
+                userApplications.forEach(jobId => {
+                    const job = DB.jobs.find(j => j.id === jobId);
+                    if (job) {
+                        container.innerHTML += `<div class="card" data-job-id="${job.id}"><p class="card-title">${job.title}</p><p class="card-subtitle">${job.company} - ${job.location}</p></div>`;
+                    }
+                });
+            }
+
+            function updateDynamicContent() {
+                const user = getCurrentUser();
+                if (!user) return;
+                document.getElementById('home-welcome-message').textContent = `¡Hola, ${user.firstName}!`;
+                document.getElementById('profile-pic').textContent = user.firstName.charAt(0) + user.lastName.charAt(0);
+                document.getElementById('profile-name').textContent = `${user.firstName} ${user.lastName}`;
+                document.getElementById('profile-email').textContent = user.email;
+            }
+
+            function showScreen(screenId) {
+                const targetScreen = document.getElementById(screenId);
+                if (!targetScreen) return;
+
+                if (targetScreen.getAttribute('data-show-nav') === 'true') navBar.classList.remove('hidden');
+                else navBar.classList.add('hidden');
+
+                screens.forEach(screen => screen.classList.remove('active'));
+                targetScreen.classList.add('active');
+
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                    if (item.getAttribute('data-target') === screenId) item.classList.add('active');
+                });
+                
+                if (screenId === 'home-screen') renderHomeScreen();
+                if (screenId === 'opportunities-screen') renderJobsList();
+                if (screenId === 'my-applications-screen') renderMyApplications();
+                if (screenId === 'edit-profile-screen') {
+                    const user = getCurrentUser();
+                    document.getElementById('edit-firstname').value = user.firstName;
+                    document.getElementById('edit-lastname').value = user.lastName;
+                }
+                updateDynamicContent();
+            }
+
+            document.body.addEventListener('click', function(event) {
+                const targetElement = event.target.closest('[data-target]');
+                if (targetElement) { event.preventDefault(); showScreen(targetElement.getAttribute('data-target')); }
+
+                const articleCard = event.target.closest('[data-article-id]');
+                if (articleCard) {
+                    const articleId = parseInt(articleCard.dataset.articleId, 10);
+                    renderArticleDetails(articleId);
+                    showScreen('article-detail-screen');
+                }
+
+                const jobCard = event.target.closest('[data-job-id]');
+                if (jobCard && (jobCard.parentElement.id === 'opportunities-list-container' || jobCard.parentElement.id === 'my-applications-list-container')) {
+                     const jobId = parseInt(jobCard.dataset.jobId, 10);
+                     renderJobDetails(jobId);
+                     showScreen('opportunity-detail-screen');
+                }
+                
+                if (event.target.id === 'apply-job-button') {
+                    const jobId = parseInt(event.target.dataset.jobId, 10);
+                    const user = getCurrentUser();
+                    let applications = getApplications();
+                    if (!applications.some(app => app.email === user.email && app.jobId === jobId)) {
+                        applications.push({ email: user.email, jobId: jobId });
+                        saveApplications(applications);
+                        event.target.textContent = 'Aplicado ✔️';
+                        event.target.disabled = true;
+                        event.target.classList.replace('btn-primary', 'btn-disabled');
+                        alert('¡Has aplicado exitosamente!');
+                    }
+                }
+            });
+
+            document.getElementById('login-button').addEventListener('click', () => {
+                const email = document.getElementById('login-email').value; const pass = document.getElementById('login-password').value;
+                const user = getUsers().find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === pass);
+                if (user) { setCurrentUser(user); showScreen('home-screen'); } 
+                else { alert('Correo o contraseña incorrectos.'); }
+            });
+
+            document.getElementById('logout-button').addEventListener('click', () => { logout(); showScreen('login-screen'); });
+            
+            document.getElementById('register-step1-button').addEventListener('click', () => {
+                const email = document.getElementById('register-email').value; const pass = document.getElementById('register-password').value;
+                if (!email || !pass) return alert('Por favor, completa todos los campos.');
+                if (getUsers().some(user => user.email.toLowerCase() === email.toLowerCase())) return alert('Este correo ya está registrado.');
+                newUserRegistrationData = { email, password: pass }; showScreen('register-personal-info-screen');
+            });
+            
+            document.getElementById('register-step2-button').addEventListener('click', () => {
+                const firstName = document.getElementById('register-firstname').value; const lastName = document.getElementById('register-lastname').value;
+                if (!firstName || !lastName) return alert('Por favor, completa tu nombre.');
+                const fullUser = { ...newUserRegistrationData, firstName, lastName };
+                const users = getUsers(); users.push(fullUser); saveUsers(users); newUserRegistrationData = {}; showScreen('register-success-screen');
+            });
+
+            document.getElementById('edit-profile-save-button').addEventListener('click', () => {
+                let currentUser = getCurrentUser(); let users = getUsers();
+                const userIndex = users.findIndex(u => u.email === currentUser.email);
+                currentUser.firstName = document.getElementById('edit-firstname').value; currentUser.lastName = document.getElementById('edit-lastname').value;
+                users[userIndex] = currentUser; saveUsers(users); setCurrentUser(currentUser);
+                alert('Perfil actualizado.'); showScreen('profile-screen');
+            });
+
+            document.getElementById('change-password-button').addEventListener('click', () => {
+                let currentUser = getCurrentUser(); let users = getUsers();
+                const userIndex = users.findIndex(u => u.email === currentUser.email);
+                const currentPass = document.getElementById('change-pass-current').value; const newPass = document.getElementById('change-pass-new').value; const confirmPass = document.getElementById('change-pass-confirm').value;
+                if (currentUser.password !== currentPass) return alert('La contraseña actual es incorrecta.');
+                if (newPass.length < 6) return alert('La nueva contraseña debe tener al menos 6 caracteres.');
+                if (newPass !== confirmPass) return alert('Las nuevas contraseñas no coinciden.');
+                currentUser.password = newPass; users[userIndex] = currentUser; saveUsers(users); setCurrentUser(currentUser);
+                alert('Contraseña actualizada con éxito.'); showScreen('profile-screen');
+            });
+            
+            document.getElementById('tramite-consult-button').addEventListener('click', () => {
+                const email = document.getElementById('tramite-email').value;
+                const tramiteInfo = getTramites()[email.toLowerCase()];
+                const resultBox = document.getElementById('tramite-result'); const statusText = document.getElementById('tramite-status-text');
+                if (tramiteInfo) { statusText.innerHTML = `<b>${tramiteInfo.status}:</b> ${tramiteInfo.message}`; } 
+                else { statusText.innerHTML = `<b>No encontrado:</b> No se encontró información para el correo proporcionado.`; }
+                resultBox.style.display = 'block';
+            });
+            
+            // --- INICIALIZACIÓN ---
+            function initialize() {
+                // Si no hay trámites en LocalStorage, carga los iniciales
+                if (Object.keys(getTramites()).length === 0) {
+                    saveTramites(DB.initialTramites);
+                }
+                
+                if (getCurrentUser()) { showScreen('home-screen'); } 
+                else { showScreen('login-screen'); }
+            }
+            
+            initialize();
+        });
+    </script>
+</body>
+</html>

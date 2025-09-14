@@ -39,6 +39,12 @@
         .section-title{font-size:18px;font-weight:700;margin-top:25px;margin-bottom:10px;}
         .article-title{font-size:24px;font-weight:700;margin-bottom:10px;}
         .body-text{font-size:16px;line-height:1.7;}
+        .map-container{position:relative;width:100%;height:200px;border-radius:12px;overflow:hidden;background-color:#C8E6C9;}
+        .map-street{position:absolute;background-color:#E0E0E0;border:1px solid #BDBDBD;}
+        .street-v{width:25px;height:100%;}
+        .street-h{width:100%;height:25px;}
+        .map-park{position:absolute;background-color:#A5D6A7;border-radius:5px;}
+        .map-pin{position:absolute;font-size:30px;transform:translate(-50%, -90%);text-shadow:0 2px 4px rgba(0,0,0,0.3);}
     </style>
 </head>
 <body>
@@ -73,7 +79,13 @@
                         <p class="card-title">Estado del Trámite</p>
                         <p id="tramite-status-text" class="card-subtitle"></p>
                     </div>
-                </div>
+
+                    <p class="section-title" style="margin-top: 30px;">Anuncios y Jornadas</p>
+                    <div class="card" style="padding:0; cursor:default;">
+                       <p style="padding: 10px 15px; font-size: 14px; color: #D32F2F; margin:0;"><b>Nota:</b> La siguiente jornada ya ha finalizado.</p>
+                       <img src="jornada de atencion.jpg" alt="Jornada de atención en Marinilla" style="width: 100%; display: block; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
+                    </div>
+                    </div>
             </div>
 
             <div class="screen" id="opportunities-screen" data-show-nav="true">
@@ -163,23 +175,22 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // --- SIMULACIÓN DE BASE DE DATOS (JSON en memoria) ---
             const DB = {
                 articles: [
                     { id: 1, title: "Guía para la Afiliación a Salud", summary: "Pasos y requisitos para registrarte en el sistema de salud colombiano.", content: "<p>Para afiliarte al sistema de salud, primero debes asegurarte de tener tu PPT vigente. Luego, puedes acercarte a la EPS de tu elección para solicitar la afiliación al régimen subsidiado si cumples con los requisitos, o al contributivo si tienes un contrato laboral.</p><p>Recuerda llevar siempre tu documento de identidad y una copia de tus papeles.</p>" },
-                    { id: 2, title: "Próximos Eventos Comunitarios en Bogotá", summary: "Ferias de servicios, jornadas de integración y más.", content: "<p>Este fin de semana se realizará una gran feria de servicios en el Parque Simón Bolívar, donde diferentes entidades del distrito ofrecerán orientación sobre empleo, salud y educación. ¡No te la pierdas!</p>" }
+                    { id: 2, title: "Próximos Eventos Comunitarios", summary: "Ferias de servicios, jornadas de integración y más.", content: "<p>Este fin de semana se realizará una gran feria de servicios en el Parque Principal, donde diferentes entidades del distrito ofrecerán orientación sobre empleo, salud y educación. ¡No te la pierdas!</p>" }
                 ],
                 jobs: [
-                    { id: 1, title: "Asistente de Panadería", company: "Panadería El Trigal", location: "Bogotá, D.C.", salary: "1.500.000 COP", description: "Buscamos un asistente de panadería con o sin experiencia para apoyar en la preparación de masas, horneado y atención al cliente. Ofrecemos capacitación completa y estabilidad laboral." },
-                    { id: 2, title: "Mesero/a Fin de Semana", company: "Restaurante Sazón Criollo", location: "Medellín, Antioquia", salary: "A convenir", description: "Se requiere personal para atención de mesas durante los fines de semana. Experiencia deseable pero no indispensable. Excelente presentación personal y actitud de servicio." },
-                    { id: 3, title: "Auxiliar de Bodega", company: "Logística Express", location: "Cali, Valle del Cauca", salary: "1.450.000 COP", description: "Responsable del recibo, almacenamiento y despacho de mercancía. Se requiere organización y capacidad para trabajar en equipo." },
-                    { id: 4, title: "Operario/a de Limpieza", company: "Servicios Generales CleanCo", location: "Bogotá, D.C.", salary: "SMLV", description: "Mantenimiento y aseo de oficinas y áreas comunes. Contrato directo con la empresa y todas las prestaciones de ley." },
-                    { id: 5, title: "Vendedor/a de Mostrador", company: "Tienda de Ropa Urbana", location: "Medellín, Antioquia", salary: "SMLV + Comisiones", description: "Atención al cliente, ventas y organización de la tienda. Buscamos personas con gusto por la moda y excelentes habilidades de comunicación." },
-                    { id: 6, title: "Ayudante de Construcción", company: "Constructora Andina", location: "Barranquilla, Atlántico", salary: "A convenir por día", description: "Labores generales de apoyo en obra, mezcla de materiales, transporte de herramientas y limpieza del área de trabajo." },
-                    { id: 7, title: "Repartidor/a Domiciliario", company: "Pizzería La Veloz", location: "Bogotá, D.C.", salary: "Por hora + Propinas", description: "Se requiere repartidor con moto propia y documentos al día para entrega de domicilios en la zona norte de la ciudad." },
-                    { id: 8, title: "Cajero/a Supermercado", company: "Mercado del Barrio", location: "Cali, Valle del Cauca", salary: "SMLV", description: "Manejo de caja, facturación y atención al cliente. Turnos rotativos. Se requiere agilidad y honestidad." },
-                    { id: 9, title: "Recepcionista Hotel", company: "Hotel El Descanso", location: "Cartagena, Bolívar", salary: "1.600.000 COP", description: "Check-in y check-out de huéspedes, manejo de reservas y atención telefónica. Nivel de inglés básico es una ventaja." },
-                    { id: 10, title: "Auxiliar de Cocina", company: "Comidas Rápidas El Gato", location: "Bogotá, D.C.", salary: "1.400.000 COP", description: "Apoyo en la preparación de alimentos, picado de vegetales, y mantenimiento de la limpieza de la cocina. Se requiere agilidad y seguir instrucciones." },
+                    { id: 1, title: "Asistente de Panadería", company: "Panadería El Trigal", location: "Marinilla, Antioquia", salary: "1.500.000 COP", description: "Buscamos un asistente de panadería con o sin experiencia...", coordinates: { top: '45%', left: '55%' } },
+                    { id: 2, title: "Mesero/a Fin de Semana", company: "Restaurante Sazón Criollo", location: "Marinilla, Antioquia", salary: "A convenir", description: "Se requiere personal para atención de mesas durante los fines de semana...", coordinates: { top: '30%', left: '40%' } },
+                    { id: 3, title: "Auxiliar de Bodega", company: "Logística Express", location: "Marinilla, Antioquia", salary: "1.450.000 COP", description: "Responsable del recibo, almacenamiento y despacho de mercancía...", coordinates: { top: '60%', left: '75%' } },
+                    { id: 4, title: "Operario/a de Limpieza", company: "Servicios Generales CleanCo", location: "Marinilla, Antioquia", salary: "SMLV", description: "Mantenimiento y aseo de oficinas y áreas comunes...", coordinates: { top: '50%', left: '25%' } },
+                    { id: 5, title: "Vendedor/a de Mostrador", company: "Tienda de Ropa Urbana", location: "Marinilla, Antioquia", salary: "SMLV + Comisiones", description: "Atención al cliente, ventas y organización de la tienda...", coordinates: { top: '70%', left: '50%' } },
+                    { id: 6, title: "Ayudante de Construcción", company: "Constructora Andina", location: "Marinilla, Antioquia", salary: "A convenir por día", description: "Labores generales de apoyo en obra...", coordinates: { top: '25%', left: '65%' } },
+                    { id: 7, title: "Repartidor/a Domiciliario", company: "Pizzería La Veloz", location: "Marinilla, Antioquia", salary: "Por hora + Propinas", description: "Se requiere repartidor con moto propia y documentos al día...", coordinates: { top: '80%', left: '30%' } },
+                    { id: 8, title: "Cajero/a Supermercado", company: "Mercado del Barrio", location: "Marinilla, Antioquia", salary: "SMLV", description: "Manejo de caja, facturación y atención al cliente...", coordinates: { top: '48%', left: '48%' } },
+                    { id: 9, title: "Recepcionista Hotel", company: "Hotel El Descanso", location: "Marinilla, Antioquia", salary: "1.600.000 COP", description: "Check-in y check-out de huéspedes, manejo de reservas...", coordinates: { top: '35%', left: '50%' } },
+                    { id: 10, title: "Auxiliar de Cocina", company: "Comidas Rápidas El Gato", location: "Marinilla, Antioquia", salary: "1.400.000 COP", description: "Apoyo en la preparación de alimentos, picado de vegetales...", coordinates: { top: '65%', left: '60%' } },
                 ],
                 initialTramites: {
                     "a@a.com": { status: "Aprobado", message: "Su Permiso por Protección Temporal ha sido aprobado y está listo para ser reclamado." },
@@ -197,7 +208,6 @@
             const navBar = document.querySelector('.bottom-nav');
             const navItems = navBar.querySelectorAll('.nav-item');
 
-            // --- HELPERS DE LOCAL STORAGE ---
             function getUsers() { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
             function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
             function getCurrentUser() { return JSON.parse(localStorage.getItem(CURRENT_USER_KEY)) || null; }
@@ -205,36 +215,18 @@
             function getApplications() { return JSON.parse(localStorage.getItem(APPLICATIONS_KEY)) || []; }
             function saveApplications(apps) { localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(apps)); }
             function getTramites() { return JSON.parse(localStorage.getItem(TRAMITES_KEY)) || {}; }
-            function saveTramites(tramites) { localStorage.setItem(TRAMITES_KEY, JSON.stringify(tramites)); }
             function logout() { localStorage.removeItem(CURRENT_USER_KEY); }
             
-            // --- LÓGICA DE RENDERIZADO DINÁMICO ---
             function renderHomeScreen() {
                 const container = document.getElementById('home-screen-content');
-                container.innerHTML = `
-                    <p class="section-title">Accesos Rápidos</p>
-                    <div class="card" data-target="opportunities-screen">💼 Buscar Empleo</div>
-                    <div class="card" data-target="docs-screen">📄 Consultar Trámite</div>
-                    <p class="section-title" style="margin-top: 20px;">Noticias y Guías</p>
-                    ${DB.articles.map(article => `
-                        <div class="card" data-article-id="${article.id}">
-                            <p class="card-title">${article.title}</p>
-                            <p class="card-subtitle">${article.summary}</p>
-                        </div>
-                    `).join('')}
-                `;
+                container.innerHTML = `<p class="section-title">Accesos Rápidos</p><div class="card" data-target="opportunities-screen">💼 Buscar Empleo</div><div class="card" data-target="docs-screen">📄 Consultar Trámite</div><p class="section-title" style="margin-top: 20px;">Noticias y Guías</p>${DB.articles.map(article => `<div class="card" data-article-id="${article.id}"><p class="card-title">${article.title}</p><p class="card-subtitle">${article.summary}</p></div>`).join('')}`;
             }
 
             function renderArticleDetails(articleId) {
                 const container = document.getElementById('article-detail-content');
                 const article = DB.articles.find(a => a.id === articleId);
                 if (!article) return;
-                container.innerHTML = `
-                    <div class="card" style="cursor:default;">
-                        <h1 class="article-title">${article.title}</h1>
-                        <div class="body-text">${article.content}</div>
-                    </div>
-                `;
+                container.innerHTML = `<div class="card" style="cursor:default;"><h1 class="article-title">${article.title}</h1><div class="body-text">${article.content}</div></div>`;
             }
 
             function renderJobsList() {
@@ -255,25 +247,28 @@
                 if (!job) return;
                 const user = getCurrentUser();
                 const isApplied = getApplications().some(app => app.email === user.email && app.jobId === jobId);
-                container.innerHTML = `<div class="card" style="cursor:default;"><p class="card-title" style="font-size: 22px;">${job.title}</p><p class="card-subtitle" style="font-size: 16px;">${job.company}</p><p class="card-subtitle" style="margin-top:10px;">📍 ${job.location} | 💰 ${job.salary}</p></div><p class="section-title">Descripción Completa</p><p class="body-text">${job.description}</p><button id="apply-job-button" data-job-id="${job.id}" class="btn ${isApplied ? 'btn-disabled' : 'btn-primary'}" ${isApplied ? 'disabled' : ''}>${isApplied ? 'Aplicado ✔️' : 'Aplicar a esta oferta'}</button>`;
+                container.innerHTML = `<div class="card" style="cursor:default;"><p class="card-title" style="font-size: 22px;">${job.title}</p><p class="card-subtitle" style="font-size: 16px;">${job.company}</p><p class="card-subtitle" style="margin-top:10px;">📍 ${job.location} | 💰 ${job.salary}</p></div>
+                <p class="section-title">Ubicación</p>
+                <div class="map-container">
+                    <div class="map-street street-v" style="left: 45%;"></div><div class="map-street street-h" style="top: 40%;"></div>
+                    <div class="map-park" style="top: 10%; left: 10%; width: 100px; height: 80px;"></div>
+                    <div class="map-pin" id="job-location-pin" style="top:${job.coordinates.top}; left:${job.coordinates.left};">📍</div>
+                </div>
+                <p class="section-title">Descripción Completa</p><p class="body-text">${job.description}</p><button id="apply-job-button" data-job-id="${job.id}" class="btn ${isApplied ? 'btn-disabled' : 'btn-primary'}" ${isApplied ? 'disabled' : ''}>${isApplied ? 'Aplicado ✔️' : 'Aplicar a esta oferta'}</button>`;
             }
             
             function renderMyApplications() {
                 const container = document.getElementById('my-applications-list-container');
                 const user = getCurrentUser();
                 const userApplications = getApplications().filter(app => app.email === user.email).map(app => app.jobId);
-                
                 if (userApplications.length === 0) {
                     container.innerHTML = `<p style="text-align:center; margin-top: 40px;">Aún no te has postulado a ninguna oferta.</p>`;
                     return;
                 }
-                
                 container.innerHTML = '';
                 userApplications.forEach(jobId => {
                     const job = DB.jobs.find(j => j.id === jobId);
-                    if (job) {
-                        container.innerHTML += `<div class="card" data-job-id="${job.id}"><p class="card-title">${job.title}</p><p class="card-subtitle">${job.company} - ${job.location}</p></div>`;
-                    }
+                    if (job) { container.innerHTML += `<div class="card" data-job-id="${job.id}"><p class="card-title">${job.title}</p><p class="card-subtitle">${job.company} - ${job.location}</p></div>`; }
                 });
             }
 
@@ -319,15 +314,13 @@
                 const articleCard = event.target.closest('[data-article-id]');
                 if (articleCard) {
                     const articleId = parseInt(articleCard.dataset.articleId, 10);
-                    renderArticleDetails(articleId);
-                    showScreen('article-detail-screen');
+                    renderArticleDetails(articleId); showScreen('article-detail-screen');
                 }
 
                 const jobCard = event.target.closest('[data-job-id]');
                 if (jobCard && (jobCard.parentElement.id === 'opportunities-list-container' || jobCard.parentElement.id === 'my-applications-list-container')) {
                      const jobId = parseInt(jobCard.dataset.jobId, 10);
-                     renderJobDetails(jobId);
-                     showScreen('opportunity-detail-screen');
+                     renderJobDetails(jobId); showScreen('opportunity-detail-screen');
                 }
                 
                 if (event.target.id === 'apply-job-button') {
@@ -337,9 +330,7 @@
                     if (!applications.some(app => app.email === user.email && app.jobId === jobId)) {
                         applications.push({ email: user.email, jobId: jobId });
                         saveApplications(applications);
-                        event.target.textContent = 'Aplicado ✔️';
-                        event.target.disabled = true;
-                        event.target.classList.replace('btn-primary', 'btn-disabled');
+                        event.target.textContent = 'Aplicado ✔️'; event.target.disabled = true; event.target.classList.replace('btn-primary', 'btn-disabled');
                         alert('¡Has aplicado exitosamente!');
                     }
                 }
@@ -353,21 +344,18 @@
             });
 
             document.getElementById('logout-button').addEventListener('click', () => { logout(); showScreen('login-screen'); });
-            
             document.getElementById('register-step1-button').addEventListener('click', () => {
                 const email = document.getElementById('register-email').value; const pass = document.getElementById('register-password').value;
                 if (!email || !pass) return alert('Por favor, completa todos los campos.');
                 if (getUsers().some(user => user.email.toLowerCase() === email.toLowerCase())) return alert('Este correo ya está registrado.');
                 newUserRegistrationData = { email, password: pass }; showScreen('register-personal-info-screen');
             });
-            
             document.getElementById('register-step2-button').addEventListener('click', () => {
                 const firstName = document.getElementById('register-firstname').value; const lastName = document.getElementById('register-lastname').value;
                 if (!firstName || !lastName) return alert('Por favor, completa tu nombre.');
                 const fullUser = { ...newUserRegistrationData, firstName, lastName };
                 const users = getUsers(); users.push(fullUser); saveUsers(users); newUserRegistrationData = {}; showScreen('register-success-screen');
             });
-
             document.getElementById('edit-profile-save-button').addEventListener('click', () => {
                 let currentUser = getCurrentUser(); let users = getUsers();
                 const userIndex = users.findIndex(u => u.email === currentUser.email);
@@ -375,7 +363,6 @@
                 users[userIndex] = currentUser; saveUsers(users); setCurrentUser(currentUser);
                 alert('Perfil actualizado.'); showScreen('profile-screen');
             });
-
             document.getElementById('change-password-button').addEventListener('click', () => {
                 let currentUser = getCurrentUser(); let users = getUsers();
                 const userIndex = users.findIndex(u => u.email === currentUser.email);
@@ -386,27 +373,18 @@
                 currentUser.password = newPass; users[userIndex] = currentUser; saveUsers(users); setCurrentUser(currentUser);
                 alert('Contraseña actualizada con éxito.'); showScreen('profile-screen');
             });
-            
             document.getElementById('tramite-consult-button').addEventListener('click', () => {
-                const email = document.getElementById('tramite-email').value;
-                const tramiteInfo = getTramites()[email.toLowerCase()];
+                const email = document.getElementById('tramite-email').value; const tramiteInfo = getTramites()[email.toLowerCase()];
                 const resultBox = document.getElementById('tramite-result'); const statusText = document.getElementById('tramite-status-text');
                 if (tramiteInfo) { statusText.innerHTML = `<b>${tramiteInfo.status}:</b> ${tramiteInfo.message}`; } 
                 else { statusText.innerHTML = `<b>No encontrado:</b> No se encontró información para el correo proporcionado.`; }
                 resultBox.style.display = 'block';
             });
             
-            // --- INICIALIZACIÓN ---
             function initialize() {
-                // Si no hay trámites en LocalStorage, carga los iniciales
-                if (Object.keys(getTramites()).length === 0) {
-                    saveTramites(DB.initialTramites);
-                }
-                
-                if (getCurrentUser()) { showScreen('home-screen'); } 
-                else { showScreen('login-screen'); }
+                if (Object.keys(getTramites()).length === 0) { localStorage.setItem(TRAMITES_KEY, JSON.stringify(DB.initialTramites)); }
+                if (getCurrentUser()) { showScreen('home-screen'); } else { showScreen('login-screen'); }
             }
-            
             initialize();
         });
     </script>
